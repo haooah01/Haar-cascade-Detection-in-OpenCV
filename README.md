@@ -1,41 +1,54 @@
-Haar-cascade Detection in OpenCV
+# Haar-cascade-Detection-in-OpenCV
 
-This folder contains a simple OpenCV C++ example that detects faces and eyes using Haar cascades.
+Vehicle and face detection experiments built with OpenCV. The project started from classic Haar cascade samples and now includes a hybrid detection pipeline that pairs Haar cascades with a MobileNet-SSD DNN to improve vehicle localisation on challenging traffic scenes.
 
-Files added:
-- `face_detection.cpp` — main C++ program (uses OpenCV CascadeClassifier)
-- `CMakeLists.txt` — simple CMake file to build the executable
-- `fetch_cascades.ps1` — PowerShell helper to download the required Haar cascade XML files into `data/haarcascades`
+## Project layout
 
-Getting started (Windows / PowerShell):
+- `detect_cars.py` — main script that detects and annotates vehicles for a list of images. It automatically switches to the DNN model (`models/`) when available and falls back to the Haar cascade otherwise.
+- `detect_image.py` — quick helper to run the Haar cascade over a single image and preview detection windows.
+- `annotate_cars.py` — utility that replays stored detection metadata and writes numbered bounding boxes.
+- `face_detection.cpp` / `face_detection.py` — original Haar cascade face detection samples (C++ and Python) that demonstrate the classic use case.
+- `data/haarcascades/` — collection of XML cascade files used by the samples.
+- `results/` — generated visualisations for the current demo images.
+- `FINAL RESULT/` — captures used in the accompanying report.
 
-1) Ensure OpenCV is installed and available to CMake. If you installed OpenCV via prebuilt binaries, set `OpenCV_DIR` to the appropriate folder when calling CMake.
+## Dependencies
 
-2) (Optional) Download the Haar cascades automatically by running the included script from the project root in PowerShell:
+- Python 3.8+ with OpenCV (`pip install opencv-python`).
+- Optional: Pillow and NumPy for robust image loading when paths contain Unicode characters or non-standard encodings.
+- For the C++ sample: a compiler with CMake support and an OpenCV installation available on the system.
 
-   .\fetch_cascades.ps1
+## Running the vehicle demo
 
-   This will create `data/haarcascades` and download:
-   - `haarcascade_frontalface_alt.xml`
-   - `haarcascade_eye_tree_eyeglasses.xml`
+```powershell
+cd "Haar-cascade Detection in OpenCV"
+python detect_cars.py
+```
 
-3) Build with CMake (out-of-source is recommended):
+The script reads the configured images (`car3.PNG`, `pictures/vietnam_traffic.PNG`), writes annotated outputs to `results/`, and prints a short summary that states whether detections came from the DNN, the Haar cascade, or both.
 
-   mkdir build; cd build
-   cmake -G "NMake Makefiles" -DOpenCV_DIR="C:/path/to/opencv/build" ..
-   cmake --build .
+### Customising the inputs
 
-   Or with Visual Studio generator via CMake GUI / -G "Visual Studio 16 2019" etc.
+- Update `image_files` in `detect_cars.py` with absolute or project-relative paths.
+- Replace `student_name` to control the banner drawn into each output frame.
+- Adjust `DNN_CONF_THRESHOLD` or `DETECTION_*` constants if you need to tune the detections for different datasets.
 
-4) Run the program (from build directory or adjust paths):
+## Reproducing the Haar cascade face sample
 
-   ./face_detection    # uses the default cascade paths: data/haarcascades/...
+```powershell
+mkdir build
+cd build
+cmake -G "NMake Makefiles" ..
+cmake --build .
+.\face_detection.exe --face_cascade ..\data\haarcascades\haarcascade_frontalface_alt.xml
+```
 
-Tips:
-- If the program cannot find the cascade files, pass explicit paths:
-  ./face_detection --face_cascade="data/haarcascades/haarcascade_frontalface_alt.xml" --eyes_cascade="data/haarcascades/haarcascade_eye_tree_eyeglasses.xml"
+Or run the Python variant for a quicker demonstration:
 
-- To use a camera other than device 0, pass `--camera=1` (or another index).
+```powershell
+python face_detection.py
+```
 
-Notes:
-- This project was created in the folder named: "Haar-cascade Detection in OpenCV" as requested.
+## License
+
+This repository uses the MIT License. See [LICENSE](LICENSE) for details.
